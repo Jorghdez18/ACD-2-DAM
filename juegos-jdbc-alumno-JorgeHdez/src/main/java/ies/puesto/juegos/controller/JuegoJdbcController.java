@@ -10,18 +10,16 @@ import ies.puesto.juegos.service.IJuegoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Positive;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/jdbc/juegos")
-@Tag(name = "Juegos Jdbc")
+@Tag(name = "Juegos Jdbc", description = "Controlador Jdbc de Juegos")
 public class JuegoJdbcController {
 
     private final IJuegoService servicio;
@@ -42,7 +40,7 @@ public class JuegoJdbcController {
     @Operation(summary = "Buscar juego")
     @ApiResponse(responseCode = "200", description = "Juego encontrada")
     @ApiResponse(responseCode = "404", description = "Juego no encontrada")
-    public ResponseEntity<?> buscarPorId(long id) {
+    public ResponseEntity<?> buscarPorId(@PathVariable @Positive long id) {
         Juego juego = servicio.buscarPorId(id).orElse(null);
         return ResponseEntity.ok(JuegoApiMapper.toApi(juego));
     }
@@ -53,41 +51,55 @@ public class JuegoJdbcController {
     @ApiResponse(responseCode = "201", description = "Juego creado")
     @ApiResponse(responseCode = "400", description = "id inválido")
     public ResponseEntity<JuegoResponse> crear(JuegoRequest request) {
-       throw new IllegalArgumentException();
+      // JuegoResponse creado = JuegoApiMapper.toApi(servicio.crear(request));
+       // return ResponseEntity.ok(creado);
+        throw new UnsupportedOperationException("Pendiente de implementar");
+
     }
 
-
-    public ResponseEntity<?> actualizar(long id,JuegoRequest request) {
+    @PutMapping("/{id}")
+    @Operation(summary = "Actualizar tarea")
+    @ApiResponse(responseCode = "200", description = "Tarea actualizada")
+    @ApiResponse(responseCode = "400", description = "Título inválido")
+    @ApiResponse(responseCode = "404", description = "Tarea no encontrada")
+    public ResponseEntity<?> actualizar(long id, JuegoRequest request) {
+        //Juego juego = servicio.actualizar(id, request).orElse(null);
+        //return ResponseEntity.ok(JuegoApiMapper.toApi(juego));
         throw new UnsupportedOperationException("Pendiente de implementar");
+
     }
 
 
     public ResponseEntity<?> eliminar(long id) {
+        //Juego juego = servicio.crear(juego);
+        //return ResponseEntity.ok(JuegoApiMapper.toApi(juego));
         throw new UnsupportedOperationException("Pendiente de implementar");
+
     }
 
 
     public List<JuegoResponse> buscarPorNombre(String texto) {
-        throw new UnsupportedOperationException("Pendiente de implementar");
-    }
+        return servicio.buscarPorNombre(texto).stream().map(JuegoApiMapper::toApi).toList();    }
 
 
     public List<JuegoResponse> buscarPorPrecioYDuracion(int desde,int hasta,int maxMinutos) {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        return servicio.buscarPorPrecioYDuracion(desde, hasta, maxMinutos).stream().map(JuegoApiMapper::toApi).toList();
     }
 
   
     public List<JuegoResponse> buscarParaGrupo(int jugadores) {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        return servicio.buscarParaGrupo(jugadores).stream().map(JuegoApiMapper::toApi).toList();
     }
 
 
     public ResponseEntity<?> buscarMasCortoDeCategoria(String categoria) {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        //return servicio.buscarMasCortoDeCategoria(categoria).stream().map(JuegoApiMapper::toApi).toList();
+                throw new UnsupportedOperationException("Pendiente de implementar");
+
     }
 
     @GetMapping("/busquedas/resumen-categorias")
     public List<ResumenCategoriaResponse> buscarCategoriasConMinimoDeJuegos(int minimo) {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        return servicio.buscarCategoriasConMinimoDeJuegos(minimo).stream().map(JuegoApiMapper::toApi).toList();
     }
 }

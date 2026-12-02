@@ -11,7 +11,7 @@ public final class TareaMapperJdbc {
         return new TareaEntityJdbc(tarea.identificador(), tarea.nombre());
     }
 
-    public static Tarea toDomain(TareaEntityJdbc entity) {
+    public static Tarea toDomain(TareaEntityJdbc entity)     {
         return new Tarea(entity.idTarea(), entity.nombreTarea());
     }
 }

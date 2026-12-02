@@ -7,4 +7,7 @@ public record NuevoJuego(
         int jugadoresMinimos,
         int jugadoresMaximos,
         int minutosDePartida) {
+
+
+
 }

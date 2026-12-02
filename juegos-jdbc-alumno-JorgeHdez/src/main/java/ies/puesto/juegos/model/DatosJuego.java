@@ -7,4 +7,6 @@ public record DatosJuego(
         int minJugadoresSolicitado,
         int maxJugadoresSolicitado,
         int duracionSolicitada) {
+
+
 }
