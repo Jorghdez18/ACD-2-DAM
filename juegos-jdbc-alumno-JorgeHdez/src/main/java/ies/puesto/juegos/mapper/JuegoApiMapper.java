@@ -7,7 +7,9 @@ import ies.puesto.juegos.model.DatosJuego;
 import ies.puesto.juegos.model.Juego;
 import ies.puesto.juegos.model.ResumenCategoria;
 
-
+/**
+ * Clase JuegoApiMapper
+ */
 public final class JuegoApiMapper {
     private JuegoApiMapper() {}
 

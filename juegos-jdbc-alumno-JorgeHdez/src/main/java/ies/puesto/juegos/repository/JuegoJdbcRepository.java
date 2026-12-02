@@ -22,19 +22,19 @@ public class JuegoJdbcRepository implements JuegoRepository {
 
     @Override
     public List<Juego> listar() {
-       // return jdbc.query("SELECT * FROM juegos ORDER BY id", rowMapper)
-         //       .stream()
-           //     .map(JuegoEntityMapper::toDomain)
-             //   .toList();
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        return jdbc.query("SELECT * FROM juegos ORDER BY id", rowMapper)
+               .stream()
+               .map(JuegoEntityMapper::toDomain)
+                .toList();
+        //throw new UnsupportedOperationException("Pendiente de implementar");
     }
 
     @Override
     public Optional<Juego> buscarPorId(long id) {
-       // return jdbc.query("SELECT * FROM juegos WHERE id = ?", rowMapper, id).stream()
-         //       .findFirst()
-           //     .map(JuegoEntityMapper::toDomain);
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        return jdbc.query("SELECT * FROM juegos WHERE id = ?", rowMapper, id).stream()
+                .findFirst()
+               .map(JuegoEntityMapper::toDomain);
+        //throw new UnsupportedOperationException("Pendiente de implementar");
 
     }
 
@@ -64,51 +64,51 @@ public class JuegoJdbcRepository implements JuegoRepository {
 
     @Override
     public List<Juego> buscarPorNombre(String texto) {
-      //  return jdbc.query("SELECT * FROM juegos WHERE nombre LIKE '%' || ? || '%' ORDER BY nombre, id",
-        //                rowMapper, texto).stream()
-          //      .map(JuegoEntityMapper::toDomain)
-            //    .toList();
+       return jdbc.query("SELECT * FROM juegos WHERE nombre LIKE '%' || ? || '%' ORDER BY nombre, id",
+                       rowMapper, texto).stream()
+                .map(JuegoEntityMapper::toDomain)
+              .toList();
 
-        throw new IllegalArgumentException();
+       // throw new IllegalArgumentException();
     }
 
     @Override
     public List<Juego> buscarPorPrecioYDuracion(int desde, int hasta, int maxMinutos) {
-       // return jdbc.query("""
-         //       SELECT * FROM juegos WHERE precio_centimos BETWEEN ? AND ? AND duracion_minutos <= ?
-           //     ORDER BY precio_centimos, id""", rowMapper, desde, hasta, maxMinutos).stream()
-             //   .map(JuegoEntityMapper::toDomain)
-               // .toList();
-        throw new UnsupportedOperationException("Pendiente de implementar");
+       return jdbc.query("""
+                SELECT * FROM juegos WHERE precio_centimos BETWEEN ? AND ? AND duracion_minutos <= ?
+               ORDER BY precio_centimos, id""", rowMapper, desde, hasta, maxMinutos).stream()
+               .map(JuegoEntityMapper::toDomain)
+                .toList();
+        //throw new UnsupportedOperationException("Pendiente de implementar");
     }
 
     @Override
     public List<Juego> buscarParaGrupo(int jugadores) {
-       // return jdbc.query("""
-         //       SELECT * FROM juegos WHERE ? BETWEEN min_jugadores AND max_jugadores
-           //     ORDER BY duracion_minutos, id""", rowMapper, jugadores).stream()
-             //   .map(JuegoEntityMapper::toDomain)
-               // .toList();
+       return jdbc.query("""
+               SELECT * FROM juegos WHERE ? BETWEEN min_jugadores AND max_jugadores
+               ORDER BY duracion_minutos, id""", rowMapper, jugadores).stream()
+              .map(JuegoEntityMapper::toDomain)
+               .toList();
 
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        //throw new UnsupportedOperationException("Pendiente de implementar");
 
     }
 
     @Override
     public Optional<Juego> buscarMasCortoDeCategoria(String categoria) {
-     //   return jdbc.query("SELECT * FROM juegos WHERE categoria = ? ORDER BY duracion_minutos, id LIMIT 1",
-       //                 rowMapper, categoria).stream()
-         //       .findFirst()
-           //     .map(JuegoEntityMapper::toDomain);
-        throw new IllegalArgumentException();
+        return jdbc.query("SELECT * FROM juegos WHERE categoria = ? ORDER BY duracion_minutos, id LIMIT 1",
+                       rowMapper, categoria).stream()
+               .findFirst()
+                .map(JuegoEntityMapper::toDomain);
+        //throw new IllegalArgumentException();
     }
 
     @Override
     public List<ResumenCategoria> buscarCategoriasConMinimoDeJuegos(int minimo) {
-        //return jdbc.query("""
-          //      SELECT categoria, COUNT(*) AS total_juegos FROM juegos
-            //    GROUP BY categoria HAVING COUNT(*) >= ?
-              //  ORDER BY total_juegos DESC, categoria""", new ResumenCategoriaRowMapper(), minimo);
-        throw new IllegalArgumentException();
+        return jdbc.query("""
+                SELECT categoria, COUNT(*) AS total_juegos FROM juegos
+                GROUP BY categoria HAVING COUNT(*) >= ?
+                ORDER BY total_juegos DESC, categoria""", new ResumenCategoriaRowMapper(), minimo);
+       // throw new IllegalArgumentException();
     }
 }

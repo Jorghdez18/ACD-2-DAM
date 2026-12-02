@@ -4,9 +4,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import ies.puesto.juegos.repository.entity.JuegoEntity;
+import org.springframework.jdbc.core.RowMapper;
 
-
-public class JuegoRowMapper  {
+/**
+ * Clase JuegoRowMapper
+ */
+public class JuegoRowMapper implements RowMapper<JuegoEntity> {
 //en este caso esta clase dentro del repositorio en evz de rowMapper puede ser directramente JuegoEntity en vez de sql, rowMapper
 
     public JuegoEntity mapRow(ResultSet rs, int rowNum) throws SQLException {

@@ -4,7 +4,9 @@ import ies.puesto.juegos.model.Juego;
 import ies.puesto.juegos.repository.entity.JuegoEntity;
 
 
-
+/**
+ * Clase JuegoEntityMapper
+ */
 public class JuegoEntityMapper {
 
     private JuegoEntityMapper() {}
