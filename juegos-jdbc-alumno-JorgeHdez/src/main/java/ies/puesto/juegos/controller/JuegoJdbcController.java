@@ -10,12 +10,17 @@ import ies.puesto.juegos.service.IJuegoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/jdbc/juegos")
@@ -41,8 +46,11 @@ public class JuegoJdbcController {
     @ApiResponse(responseCode = "200", description = "Juego encontrada")
     @ApiResponse(responseCode = "404", description = "Juego no encontrada")
     public ResponseEntity<?> buscarPorId(@PathVariable @Positive long id) {
-        Juego juego = servicio.buscarPorId(id).orElse(null);
-        return ResponseEntity.ok(JuegoApiMapper.toApi(juego));
+        Optional<Juego> juego = servicio.buscarPorId(id);
+        if (juego.isEmpty()) {
+            return ResponseEntity.of(ProblemDetail.forStatus(HttpStatus.NOT_FOUND)).build();
+        }
+        return ResponseEntity.ok(JuegoApiMapper.toApi(juego.get()));
     }
 
 
@@ -50,10 +58,10 @@ public class JuegoJdbcController {
     @Operation(summary = "crear tarea")
     @ApiResponse(responseCode = "201", description = "Juego creado")
     @ApiResponse(responseCode = "400", description = "id inválido")
-    public ResponseEntity<JuegoResponse> crear(JuegoRequest request) {
-      // JuegoResponse creado = JuegoApiMapper.toApi(servicio.crear(request));
-       // return ResponseEntity.ok(creado);
-        throw new UnsupportedOperationException("Pendiente de implementar");
+    public ResponseEntity<JuegoResponse> crear( @Valid @RequestBody  JuegoRequest request) {
+        Juego creado = servicio.crear(JuegoApiMapper.toDomain(request));
+        URI location = URI.create("/api/v1/juegos/" + creado.getIdentificador());
+        return ResponseEntity.created(location).body(JuegoApiMapper.toApi(creado));
 
     }
 
@@ -62,18 +70,22 @@ public class JuegoJdbcController {
     @ApiResponse(responseCode = "200", description = "Tarea actualizada")
     @ApiResponse(responseCode = "400", description = "Título inválido")
     @ApiResponse(responseCode = "404", description = "Tarea no encontrada")
-    public ResponseEntity<?> actualizar(long id, JuegoRequest request) {
-        //Juego juego = servicio.actualizar(id, request).orElse(null);
-        //return ResponseEntity.ok(JuegoApiMapper.toApi(juego));
-        throw new UnsupportedOperationException("Pendiente de implementar");
+    public ResponseEntity<?> actualizar(@PathVariable @Positive long id,  @Valid @RequestBody  JuegoRequest request) {
+      Juego juego = servicio.actualizar(id,JuegoApiMapper.toDomain(request)).orElse(null);
+        return ResponseEntity.ok(JuegoApiMapper.toApi(juego));
+        //throw new UnsupportedOperationException("Pendiente de implementar");
 
     }
 
-
-    public ResponseEntity<?> eliminar(long id) {
-        //Juego juego = servicio.crear(juego);
-        //return ResponseEntity.ok(JuegoApiMapper.toApi(juego));
-        throw new UnsupportedOperationException("Pendiente de implementar");
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Eliminar un juego")
+    @ApiResponse(responseCode = "204", description = "juego eliminado")
+    @ApiResponse(responseCode = "404", description = "No existe un juego con ese id")
+    public ResponseEntity<?> eliminar(@PathVariable @Positive long id) {
+        if (servicio.eliminar(id)) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.of(ProblemDetail.forStatus(HttpStatus.NOT_FOUND)).build();
 
     }
 

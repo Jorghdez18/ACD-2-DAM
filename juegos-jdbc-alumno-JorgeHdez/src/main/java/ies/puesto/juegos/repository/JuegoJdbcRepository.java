@@ -74,9 +74,7 @@ public class JuegoJdbcRepository implements JuegoRepository {
 
     @Override
     public List<Juego> buscarPorPrecioYDuracion(int desde, int hasta, int maxMinutos) {
-       return jdbc.query("""
-                SELECT * FROM juegos WHERE precio_centimos BETWEEN ? AND ? AND duracion_minutos <= ?
-               ORDER BY precio_centimos, id""", rowMapper, desde, hasta, maxMinutos).stream()
+       return jdbc.query(" SELECT * FROM juegos WHERE precio_centimos BETWEEN ? AND ? AND duracion_minutos <= ? ORDER BY precio_centimos, id", rowMapper, desde, hasta, maxMinutos).stream()
                .map(JuegoEntityMapper::toDomain)
                 .toList();
         //throw new UnsupportedOperationException("Pendiente de implementar");
