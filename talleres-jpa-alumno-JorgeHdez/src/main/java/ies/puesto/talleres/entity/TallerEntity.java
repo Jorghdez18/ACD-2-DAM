@@ -7,25 +7,36 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+@Entity
+@Table(name = "talleres")
 public class TallerEntity {
 
-
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
+    @Column(name = "nombre")
     private String nombre;
 
+    @Column(name = "categoria")
     private String categoria;
 
+    @Column(name = "precio_centimos")
     private int precioCentimos;
 
+    @Column(name = "min_participantes")
     private int minParticipantes;
 
+    @Column(name = "max_participantes")
     private int maxParticipantes;
 
-
+    @Column(name = "duracion_minutos")
     private int duracionMinutos;
 
-    protected TallerEntity() {
+
+
+    public TallerEntity() {
     }
 
     public TallerEntity(String nombre, String categoria, int precioCentimos,
@@ -70,4 +81,33 @@ public class TallerEntity {
     public int getDuracionMinutos() {
         return duracionMinutos;
     }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public void setCategoria(String categoria) {
+        this.categoria = categoria;
+    }
+
+    public void setPrecioCentimos(int precioCentimos) {
+        this.precioCentimos = precioCentimos;
+    }
+
+    public void setMinParticipantes(int minParticipantes) {
+        this.minParticipantes = minParticipantes;
+    }
+
+    public void setMaxParticipantes(int maxParticipantes) {
+        this.maxParticipantes = maxParticipantes;
+    }
+
+    public void setDuracionMinutos(int duracionMinutos) {
+        this.duracionMinutos = duracionMinutos;
+    }
+
 }
