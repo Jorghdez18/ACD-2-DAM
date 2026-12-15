@@ -6,10 +6,6 @@ import ies.puesto.talleres.model.Taller;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Documenta las operaciones de la api que se pueden realizar sobre los talleres.
- * ITallerService
- */
 
 public interface ITallerService {
     /**
