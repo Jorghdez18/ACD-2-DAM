@@ -19,9 +19,17 @@ public interface TallerSpringDataRepository extends JpaRepository<TallerEntity, 
     @Query("select t from TallerEntity t where t.categoria = :categoria and t.duracionMinutos <= :maxMinutos order by t.duracionMinutos asc, t.id asc")
     List<TallerEntity> buscarPorCategoriaYDuracion(@Param("categoria") String categoria, @Param("maxMinutos") int maxMinutos);
 
-    default List<TallerEntity> buscarCandidatosParaGrupo(int participantes, int maxMinutos, Pageable pagina) {
-        throw new UnsupportedOperationException("Pendiente de implementar");
-    }
+    @Query("""
+        select t from TallerEntity t
+        where t.minParticipantes <= :participantes
+          and t.maxParticipantes >= :participantes
+          and t.duracionMinutos <= :maxMinutos
+        order by t.precioCentimos asc, t.id asc
+        """)
+    List<TallerEntity> buscarCandidatosParaGrupo(
+            @Param("participantes") int participantes,
+            @Param("maxMinutos") int maxMinutos,
+            Pageable pagina);
 
     @Modifying
     @Query("delete from TallerEntity t where t.id = :id")

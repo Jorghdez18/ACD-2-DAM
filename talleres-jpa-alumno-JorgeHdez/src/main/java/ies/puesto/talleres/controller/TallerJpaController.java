@@ -6,7 +6,13 @@ import ies.puesto.talleres.mapper.TallerApiMapper;
 import ies.puesto.talleres.model.DatosTaller;
 import ies.puesto.talleres.model.Taller;
 import ies.puesto.talleres.service.ITallerService;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -42,38 +48,38 @@ public class TallerJpaController {
             respuestas.add(TallerApiMapper.toApi(taller));
         }
         return respuestas;
-
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TallerResponse> buscarPorId(@PathVariable("id") @Min(1) long id) {
-        Optional<Taller> resultados = servicio.buscarPorId(id);
+    public ResponseEntity<TallerResponse> buscarPorId(@PathVariable @Min(1) long id) {
+        Optional<Taller> resultado = servicio.buscarPorId(id);
 
-        if (resultados.isEmpty()){
+        if (resultado.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
-        TallerResponse respuesta = TallerApiMapper.toApi(resultados.get());
+        TallerResponse respuesta = TallerApiMapper.toApi(resultado.get());
         return ResponseEntity.ok(respuesta);
     }
 
     @PostMapping
-    public ResponseEntity<TallerResponse> crear(@RequestBody TallerRequest request) {
+    public ResponseEntity<TallerResponse> crear(@RequestBody @Valid TallerRequest request) {
         if (request.minParticipantes() > request.maxParticipantes()) {
             return ResponseEntity.badRequest().build();
         }
 
         DatosTaller datos = TallerApiMapper.toDomain(request);
-        Taller nuevo = servicio.crear(datos);
-        TallerResponse respuesta = TallerApiMapper.toApi(nuevo);
+        Taller creado = servicio.crear(datos);
+        TallerResponse respuesta = TallerApiMapper.toApi(creado);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<TallerResponse> actualizar(
-            @PathVariable("id") long id,
-            @RequestBody TallerRequest request) {
+            @PathVariable @Min(1) long id,
+            @RequestBody @Valid TallerRequest request) {
+
         if (request.minParticipantes() > request.maxParticipantes()) {
             return ResponseEntity.badRequest().build();
         }
@@ -90,7 +96,7 @@ public class TallerJpaController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<TallerResponse> eliminar(@PathVariable("id") long id) {
+    public ResponseEntity<TallerResponse> eliminar(@PathVariable @Min(1) long id) {
         boolean eliminado = servicio.eliminar(id);
 
         if (!eliminado) {
@@ -101,19 +107,23 @@ public class TallerJpaController {
     }
 
     @GetMapping("/busquedas/nombre")
-    public List<TallerResponse> buscarPorNombre(@RequestParam("texto") String texto) {
+    public List<TallerResponse> buscarPorNombre(
+            @RequestParam @NotBlank @Size(max = 120) String texto) {
+
         List<Taller> talleres = servicio.buscarPorNombre(texto);
 
         List<TallerResponse> respuestas = new ArrayList<>();
         for (Taller taller : talleres) {
             respuestas.add(TallerApiMapper.toApi(taller));
         }
-        return respuestas;    }
+        return respuestas;
+    }
 
     @GetMapping("/busquedas/categoria-y-duracion")
     public List<TallerResponse> buscarPorCategoriaYDuracion(
-            @RequestParam("categoria") String categoria,
-            @RequestParam("maxMinutos") int maxMinutos) {
+            @RequestParam @NotBlank @Size(max = 60) String categoria,
+            @RequestParam @Min(1) @Max(600) int maxMinutos) {
+
         List<Taller> talleres = servicio.buscarPorCategoriaYDuracion(categoria, maxMinutos);
 
         List<TallerResponse> respuestas = new ArrayList<>();
@@ -125,8 +135,9 @@ public class TallerJpaController {
 
     @GetMapping("/busquedas/mas-barato-para-grupo")
     public ResponseEntity<TallerResponse> buscarMasBaratoParaGrupo(
-            @RequestParam("participantes") int participantes,
-            @RequestParam("maxMinutos") int maxMinutos) {
+            @RequestParam() @Min(1) @Max(20) int participantes,
+            @RequestParam() @Min(1) @Max(600) int maxMinutos) {
+
         Optional<Taller> resultado = servicio.buscarMasBaratoParaGrupo(participantes, maxMinutos);
 
         if (resultado.isEmpty()) {

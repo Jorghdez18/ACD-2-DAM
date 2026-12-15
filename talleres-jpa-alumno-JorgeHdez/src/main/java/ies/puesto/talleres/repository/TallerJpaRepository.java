@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -96,6 +98,12 @@ public class TallerJpaRepository implements ITallerRepository {
 
     @Override
     public Optional<Taller> buscarMasBaratoParaGrupo(int participantes, int maxMinutos) {
-        throw new UnsupportedOperationException("Pendiente de implementar");
+        List<TallerEntity> candidatos = jpa.buscarCandidatosParaGrupo(participantes, maxMinutos, Pageable.ofSize(1));
+
+        if (candidatos.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(TallerEntityMapper.toDomain(candidatos.get(0)));
     }
 }
